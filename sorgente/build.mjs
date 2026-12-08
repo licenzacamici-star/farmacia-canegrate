@@ -114,14 +114,24 @@ const orariFrase = () => {
   const sab = slotsText(C.orari[6]);
   return `Dal lunedì al venerdì ${feriali}, il sabato ${sab}, la domenica ${C.orari[0].length ? slotsText(C.orari[0]) : "siamo chiusi"}.`;
 };
+const aperturePrevisteFrase = () => {
+  const ap = (C.aperture || []).filter(a => a.data >= OGGI).sort((a, b) => a.data.localeCompare(b.data));
+  if (!ap.length) return "";
+  const giorno = a => new Date(a.data + "T12:00:00Z").toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return " Aperture straordinarie: " + ap.map(a => `${giorno(a)}${a.nota ? " (" + a.nota + ")" : ""} ${slotsText(a.orari)}`).join("; ") + ".";
+};
 const FAQ_EXTRA = [
-  ["Quali sono gli orari della farmacia?", `${orariFrase()} Nei giorni festivi siamo chiusi, salvo quando siamo di turno.`],
+  ["Quali sono gli orari della farmacia?", `${orariFrase()} Nei giorni festivi siamo chiusi, salvo quando siamo di turno.${aperturePrevisteFrase()}`],
   ["Dove si trova la Farmacia Comunale di Canegrate?", `In ${C.via}, sotto il porticato, nel quartiere ${C.quartiere} di ${C.citta}. È comoda anche per chi arriva da ${C.comuniVicini.slice(0, 3).join(", ")}.`]
 ];
 
 /* ---------------------------------------------------------------- dati strutturati */
 const OPENING = [];
 Object.entries(C.orari).forEach(([g, slots]) => slots.forEach(([o, c]) => OPENING.push({ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][g], opens: o, closes: c })));
+/* Orari speciali per Google: turni, aperture straordinarie (festivi) e chiusure */
+const SPECIAL = [];
+[...(C.turni || []), ...(C.aperture || [])].filter(x => x.data >= OGGI).forEach(x => x.orari.forEach(([o, c]) => SPECIAL.push({ "@type": "OpeningHoursSpecification", validFrom: x.data, validThrough: x.data, opens: o, closes: c })));
+(C.chiusure || []).filter(d => d >= OGGI).forEach(d => SPECIAL.push({ "@type": "OpeningHoursSpecification", validFrom: d, validThrough: d, opens: "00:00", closes: "00:00" }));
 const PHARMACY = {
   "@context": "https://schema.org",
   "@type": "Pharmacy",
@@ -137,6 +147,7 @@ const PHARMACY = {
   hasMap: MAPS,
   areaServed: [C.citta, ...C.comuniVicini].map(n => ({ "@type": "City", name: n })),
   openingHoursSpecification: OPENING,
+  ...(SPECIAL.length ? { specialOpeningHoursSpecification: SPECIAL } : {}),
   currenciesAccepted: "EUR",
   paymentAccepted: "Contanti, carte di pagamento, contactless",
   amenityFeature: C.comodita.map(n => ({ "@type": "LocationFeatureSpecification", name: n, value: true })),
