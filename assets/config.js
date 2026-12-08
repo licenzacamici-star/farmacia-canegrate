@@ -43,6 +43,10 @@ window.CONFIG = {
   turni: [
     // { data: "2026-11-01", orari: [["08:00","20:00"]] },
   ],
+  /* Aperture straordinarie in giorni festivi (non di turno): data, orario e motivo */
+  aperture: [
+    { data: "2026-12-08", orari: [["09:00","13:00"]], nota: "Immacolata" },
+  ],
   /* Chiusure straordinarie (ferie, inventario…) */
   chiusure: [
     // "2026-12-26",
