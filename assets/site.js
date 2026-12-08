@@ -62,6 +62,8 @@ function slotsFor(d){
   const key = iso(d);
   const turno = CONFIG.turni.find(t => t.data === key);
   if (turno) return { slots: turno.orari, turno:true };
+  const ap = (CONFIG.aperture || []).find(a => a.data === key);
+  if (ap) return { slots: ap.orari, apertura: ap.nota || holidayName(d) || "Apertura straordinaria" };
   if (CONFIG.chiusure.includes(key)) return { slots: [], reason:"Chiusura straordinaria" };
   const hol = holidayName(d);
   if (hol) return { slots: [], reason: hol };
@@ -93,7 +95,7 @@ function renderHours(){
   $$(".status-long-dark").forEach(e => e.textContent = (st.open ? "Siamo aperti, " : "Ora siamo chiusi, ") + st.msg + ".");
   $$(".status-short").forEach(e => e.textContent = `${label} · ${st.msg}`);
   $$(".status-dot").forEach(e => { e.style.background = st.open ? "#34C27A" : "#E2674A"; e.classList.toggle("pulse-dot", st.open); });
-  $$(".today-hours").forEach(e => e.textContent = st.today.reason ? `Chiuso (${st.today.reason})` : slotsText(st.today.slots));
+  $$(".today-hours").forEach(e => e.textContent = st.today.reason ? `Chiuso (${st.today.reason})` : st.today.apertura ? `${slotsText(st.today.slots)} (${st.today.apertura})` : slotsText(st.today.slots));
 
   // tabelle settimanali (da lunedì): evidenzia oggi
   const order = [1,2,3,4,5,6,0], todayIdx = st.date.getUTCDay();
@@ -111,6 +113,7 @@ function renderHours(){
   const note = $("#holidayNote");
   if (note) {
     if (st.today.reason) { note.textContent = `Oggi è ${st.today.reason}: siamo chiusi. Controlla la farmacia di turno più vicina.`; note.classList.remove("hidden"); }
+    else if (st.today.apertura) { note.textContent = `Oggi è ${st.today.apertura}: siamo aperti in via straordinaria, ${slotsText(st.today.slots)}.`; note.classList.remove("hidden"); }
     else if (st.today.turno) { note.textContent = `Oggi siamo di turno: ${slotsText(st.today.slots)}.`; note.classList.remove("hidden"); }
     else note.classList.add("hidden");
   }
