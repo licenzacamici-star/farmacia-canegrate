@@ -46,6 +46,7 @@ window.CONFIG = {
   /* Aperture straordinarie in giorni festivi (non di turno): data, orario e motivo */
   aperture: [
     { data: "2026-12-08", orari: [["09:00","13:00"]], nota: "Immacolata" },
+    { data: "2026-12-26", orari: [["09:00","12:30"],["15:00","19:30"]], nota: "Santo Stefano" },
   ],
   /* Chiusure straordinarie (ferie, inventario…) */
   chiusure: [

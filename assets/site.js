@@ -116,6 +116,13 @@ function renderHours(){
     else if (st.today.apertura) { note.textContent = `Oggi è ${st.today.apertura}: siamo aperti in via straordinaria, ${slotsText(st.today.slots)}.`; note.classList.remove("hidden"); }
     else if (st.today.turno) { note.textContent = `Oggi siamo di turno: ${slotsText(st.today.slots)}.`; note.classList.remove("hidden"); }
     else note.classList.add("hidden");
+    // preavviso: domani apertura straordinaria
+    const dom = slotsFor(addDays(st.date, 1));
+    if (dom.apertura) {
+      const avviso = `Domani, ${dom.apertura}, siamo aperti: ${slotsText(dom.slots)}.`;
+      note.textContent = note.classList.contains("hidden") ? avviso : `${note.textContent} ${avviso}`;
+      note.classList.remove("hidden");
+    }
   }
 
   // turni
